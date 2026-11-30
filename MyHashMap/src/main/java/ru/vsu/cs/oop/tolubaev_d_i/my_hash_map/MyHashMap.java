@@ -1,9 +1,11 @@
 package ru.vsu.cs.oop.tolubaev_d_i.my_hash_map;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
+import java.util.NoSuchElementException;
 
-public class MyHashMap<K, V> {
+public class MyHashMap<K, V> implements Iterable<K> {
 
     private List<List<K>> keys = new ArrayList<>();
     private List<List<V>> values = new ArrayList<>();
@@ -37,7 +39,6 @@ public class MyHashMap<K, V> {
     public V get(K key) {
         int idx = hash(key);
         List<K> bucketKeys = keys.get(idx);
-
         int pos = bucketKeys.indexOf(key);
         if (pos >= 0) {
             return values.get(idx).get(pos);
@@ -61,12 +62,44 @@ public class MyHashMap<K, V> {
 
     @Override
     public String toString() {
-        String res = "{\n";
+        String result = "{\n";
         for (int i = 0; i < size; i++) {
             for (int j = 0; j < keys.get(i).size(); j++) {
-                res += "  " + keys.get(i).get(j) + " -> " + values.get(i).get(j) + "\n";
+                result += "  " + keys.get(i).get(j) + " -> " + values.get(i).get(j) + "\n";
             }
         }
-        return res + "}";
+        return result + "}";
+    }
+
+    @Override
+    public Iterator<K> iterator() {
+        return new MyHashMapIterator();
+    }
+
+    private class MyHashMapIterator implements Iterator<K> {
+        private int bucketIndex = 0;
+        private int elementIndex = 0;
+
+        @Override
+        public boolean hasNext() {
+            while (bucketIndex < size) {
+                if (elementIndex < keys.get(bucketIndex).size()) {
+                    return true;
+                }
+                bucketIndex++;
+                elementIndex = 0;
+            }
+            return false;
+        }
+
+        @Override
+        public K next() {
+            if (!hasNext()) {
+                throw new NoSuchElementException();
+            }
+            K key = keys.get(bucketIndex).get(elementIndex);
+            elementIndex++;
+            return key;
+        }
     }
 }

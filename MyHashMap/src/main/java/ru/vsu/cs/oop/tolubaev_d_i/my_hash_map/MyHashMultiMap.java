@@ -1,9 +1,11 @@
 package ru.vsu.cs.oop.tolubaev_d_i.my_hash_map;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
+import java.util.NoSuchElementException;
 
-public class MyHashMultiMap<K, V> {
+public class MyHashMultiMap<K, V> implements Iterable<K> {
 
     private List<List<K>> keys = new ArrayList<>();
     private List<List<List<V>>> values = new ArrayList<>();
@@ -71,5 +73,37 @@ public class MyHashMultiMap<K, V> {
             }
         }
         return result + "}";
+    }
+
+    @Override
+    public Iterator<K> iterator() {
+        return new MyHashMultiMapIterator();
+    }
+
+    private class MyHashMultiMapIterator implements Iterator<K> {
+        private int bucketIndex = 0;
+        private int elementIndex = 0;
+
+        @Override
+        public boolean hasNext() {
+            while (bucketIndex < size) {
+                if (elementIndex < keys.get(bucketIndex).size()) {
+                    return true;
+                }
+                bucketIndex++;
+                elementIndex = 0;
+            }
+            return false;
+        }
+
+        @Override
+        public K next() {
+            if (!hasNext()) {
+                throw new NoSuchElementException();
+            }
+            K key = keys.get(bucketIndex).get(elementIndex);
+            elementIndex++;
+            return key;
+        }
     }
 }
