@@ -64,6 +64,12 @@ public class MyHashMultiMap<K, V> {
 
     @Override
     public String toString() {
-        return "{}";
+        String result = "{\n";
+        for (int i = 0; i < size; i++) {
+            for (int j = 0; j < keys.get(i).size(); j++) {
+                result += "  " + keys.get(i).get(j) + " -> " + values.get(i).get(j) + "\n";
+            }
+        }
+        return result + "}";
     }
 }
