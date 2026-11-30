@@ -49,6 +49,16 @@ public class MyHashMultiMap<K, V> {
     }
 
     public boolean removeKey(K key) {
+        int idx = hash(key);
+        List<K> bucketKeys = keys.get(idx);
+        List<List<V>> bucketValues = values.get(idx);
+
+        int pos = bucketKeys.indexOf(key);
+        if (pos >= 0) {
+            bucketKeys.remove(pos);
+            bucketValues.remove(pos);
+            return true;
+        }
         return false;
     }
 
